@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fizz Lab — Bubble Rush</title>
+<style>
+:root{--bg:#10151b;--panel:#19232d;--muted:#91a0ad;--text:#f3f7fa;--lime:#c8f36a;--cyan:#67dce5;--pink:#ff7ca8;--orange:#ffb45e}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#263745 0%,#10151b 58%);color:var(--text);font:15px/1.4 system-ui,sans-serif;display:grid;place-items:center;padding:20px}
+.wrap{width:min(900px,100%)}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.brand{font-weight:900;letter-spacing:.16em;font-size:13px;color:var(--lime)}.tag{color:var(--muted);font-size:12px}
+.game{background:rgba(25,35,45,.92);border:1px solid #344450;border-radius:22px;overflow:hidden;box-shadow:0 24px 80px #0007}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #344450;gap:12px}.stats{display:flex;gap:20px;flex-wrap:wrap}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em;text-transform:uppercase}.stat b{font-size:20px;font-variant-numeric:tabular-nums}#level{color:var(--lime)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:800/490;background:#111a22;touch-action:none}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 18px;color:var(--muted);font-size:12px}
+button{border:0;border-radius:12px;padding:10px 16px;background:var(--lime);color:#17200c;font-weight:800;cursor:pointer;transition:.15s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:focus-visible{outline:3px solid white;outline-offset:3px}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:#080d12c9;padding:18px;overflow:auto;z-index:5}.modal{width:min(490px,100%);padding:27px;background:#19232d;border:1px solid #435360;border-radius:22px;text-align:center;box-shadow:0 25px 80px #0009}.modal h1{margin:3px 0 7px;font-size:34px;letter-spacing:-.04em}.modal p{color:#b2c0cb;margin:0 0 18px}.big{font-size:42px;margin-bottom:5px}.keys{display:flex;justify-content:center;gap:7px;margin:15px 0;color:#d8e1e8}kbd{background:#263541;border:1px solid #53616c;border-radius:6px;padding:4px 8px;font:inherit}.hidden{display:none!important}
+.skin-title{margin:20px 0 9px;text-align:left;font-size:11px;color:#9eacb7;letter-spacing:.14em;font-weight:800}.skins{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:17px}.skin{background:#202d38;color:#eaf1f5;border:1px solid #42515d;padding:9px 3px 8px;border-radius:12px;font-size:11px;min-width:0}.skin .cupicon{font-size:24px;display:block;margin-bottom:4px}.skin.selected{border:2px solid var(--lime);background:#2c3b3d;padding:8px 2px 7px}.skin:disabled{opacity:.55;cursor:not-allowed}.skin .price{display:block;color:#c8f36a;font-size:10px;margin-top:3px}.skin.owned .price{color:#91a0ad}.leaderboard{margin-top:16px;text-align:left;background:#121c25;border:1px solid #344450;border-radius:13px;padding:12px}.leaderboard h3{margin:0 0 8px;font-size:12px;letter-spacing:.12em;color:#c8f36a}.leaderboard ol{margin:0;padding-left:22px;color:#dce6ec;font-size:12px}.leaderboard li{padding:3px 0}.leaderboard .empty{color:#8797a3;font-size:12px}.menu-actions{display:flex;gap:9px}.menu-actions button{flex:1}.secondary{background:#2b3945;color:#e7edf2}.hint{font-size:11px;color:#8797a3;margin-top:13px}
+@media(max-width:560px){body{padding:9px}.top{padding:12px}.stats{gap:12px}.stat b{font-size:17px}.bottom{font-size:11px}.tag{display:none}.modal{padding:20px}.skins{gap:5px}.skin{font-size:10px}}
+</style></head>
+<body><div class="wrap">
+<header><div class="brand">◉ FIZZ LAB</div><div class="tag">A tiny arcade about big bubbles</div></header>
+<section class="game">
+<div class="top"><div class="stats"><div class="stat"><small>Score</small><b id="score">0000</b></div><div class="stat"><small>Best</small><b id="best">0000</b></div><div class="stat"><small>Level</small><b id="level">01</b></div><div class="stat"><small>Coins</small><b id="coins">0</b></div></div><div class="stat" style="text-align:right"><small>Current order</small><b id="order">● LIME</b></div></div>
+<canvas id="game" width="800" height="490" aria-label="Fizz Lab game area"></canvas>
+<div class="bottom"><span>← → / A D to move · Catch matching fizz · Avoid duds</span><button id="pause">Pause</button></div>
+</section></div>
+<div class="overlay" id="overlay"><div class="modal">
+<div class="big" id="menuIcon">🥤</div><div class="brand">FIZZ LAB PRESENTS</div><h1 id="modalTitle">Bubble Rush</h1>
+<p id="modalText">The soda machine is going wild. Catch bubbles matching the order, dodge the flat ones and build your combo.</p>
+<div class="skin-title">CHOOSE YOUR CUP</div>
+<div class="skins" id="skins">
+<button class="skin selected" data-skin="classic"><span class="cupicon">🥤</span>Classic<span class="price">FREE</span></button>
+<button class="skin" data-skin="neon"><span class="cupicon">🧋</span>Neon<span class="price">🪙 80</span></button>
+<button class="skin" data-skin="glass"><span class="cupicon">🍸</span>Glass<span class="price">🪙 120</span></button>
+<button class="skin" data-skin="retro"><span class="cupicon">🥫</span>Retro<span class="price">🪙 160</span></button>
+<button class="skin" data-skin="gold"><span class="cupicon">🏆</span>Gold<span class="price">🪙 250</span></button>
+<button class="skin" data-skin="galaxy"><span class="cupicon">🌌</span>Galaxy<span class="price">🪙 350</span></button>
+<button class="skin" data-skin="toxic"><span class="cupicon">☢️</span>Toxic<span class="price">🪙 400</span></button>
+<button class="skin" data-skin="ruby"><span class="cupicon">💎</span>Ruby<span class="price">🪙 500</span></button>
+</div>
+<div class="leaderboard"><h3>🏆 LOCAL LEADERBOARD · TOP 5</h3><ol id="leaderboardList"><li class="empty">No scores yet — set a high score!</li></ol></div><div class="keys"><kbd>←</kbd><kbd>→</kbd><kbd>A</kbd><kbd>D</kbd></div>
+<div class="menu-actions"><button class="secondary hidden" id="menuBtn">Main menu</button><button id="start">Start bubbling</button></div>
+<div class="hint">Earn coins by catching matching bubbles. Buy cups and climb the local leaderboard! Progress is saved on this device.</div>
+</div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id),W=800,H=490;
+const colors=[{name:'LIME',hex:'#c8f36a'},{name:'BERRY',hex:'#ff7ca8'},{name:'ICE',hex:'#67dce5'},{name:'SUN',hex:'#ffb45e'}];
+const skins={
+ classic:{name:'Classic',rim:'#e7f0f3',body:'#e8f1f3',detail:'#ffffff',shape:'cup'},
+ neon:{name:'Neon',rim:'#67dce5',body:'#243b50',detail:'#b8fffa',shape:'cup'},
+ glass:{name:'Glass',rim:'#d5f5ff',body:'#9be5e866',detail:'#ffffff',shape:'glass'},
+ retro:{name:'Retro',rim:'#ffb45e',body:'#f1eee3',detail:'#e66d54',shape:'can'},
+ gold:{name:'Gold',rim:'#ffe18a',body:'#d4a83e',detail:'#fff1b8',shape:'cup'},
+galaxy:{name:'Galaxy',rim:'#c7a4ff',body:'#38275d',detail:'#f3d5ff',shape:'glass'},
+toxic:{name:'Toxic',rim:'#a6ff55',body:'#315b35',detail:'#dcff8d',shape:'can'},
+ruby:{name:'Ruby',rim:'#ff8a9c',body:'#8d2447',detail:'#ffd0d9',shape:'cup'}
+};
+const skinPrices={neon:80,glass:120,retro:160,gold:250,galaxy:350,toxic:400,ruby:500};
+let selected='classic',running=false,paused=false,score=0,level=1,lives=3,combo=0,player={x:400},items=[],particles=[],spawn=0,frame=0,order=0,best=0,coins=0,owned=['classic'],runCoins=0;
+try{
+ best=Number(localStorage.getItem('fizzlab-best')||0);
+ selected=localStorage.getItem('fizzlab-skin')||'classic';
+ coins=Number(localStorage.getItem('fizzlab-coins')||0);
+ owned=JSON.parse(localStorage.getItem('fizzlab-owned')||'["classic"]');
+ if(!owned.includes('classic'))owned.push('classic');
+}catch(e){}
+if(!skins[selected])selected='classic';
+$('best').textContent=String(best).padStart(4,'0');
+function showMenu(title='Bubble Rush',message='The soda machine is going wild. Catch bubbles matching the order, dodge the flat ones and build your combo.',gameOver=false){
+ running=false;paused=false;$('modalTitle').textContent=title;$('modalText').textContent=message;$('start').textContent=gameOver?'Play again':'Start bubbling';$('menuBtn').classList.toggle('hidden',!gameOver);$('overlay').classList.remove('hidden');$('pause').textContent='Pause';updateSkinButtons();renderLeaderboard();$('coins').textContent=coins;
+}
+function updateSkinButtons(){
+ document.querySelectorAll('.skin').forEach(b=>{
+  const id=b.dataset.skin,ownedSkin=owned.includes(id),price=skinPrices[id]||0;
+  b.classList.toggle('selected',id===selected);b.classList.toggle('owned',ownedSkin);
+  const label=b.querySelector('.price');
+  if(label)label.textContent=ownedSkin?(id===selected?'EQUIPPED':'OWNED'):`🪙 ${price}`;
+  b.disabled=!ownedSkin&&coins<price;
+ });
+}
+function saveEconomy(){
+ try{localStorage.setItem('fizzlab-coins',coins);localStorage.setItem('fizzlab-owned',JSON.stringify(owned));localStorage.setItem('fizzlab-skin',selected)}catch(e){}
+ $('coins').textContent=coins;updateSkinButtons();
+}
+function renderLeaderboard(){
+ let scores=[];try{scores=JSON.parse(localStorage.getItem('fizzlab-leaderboard')||'[]')}catch(e){}
+ const list=$('leaderboardList');list.innerHTML='';
+ if(!scores.length){list.innerHTML='<li class="empty">No scores yet — set a high score!</li>';return}
+ scores.slice(0,5).forEach(entry=>{const li=document.createElement('li');li.textContent=entry.name+' — '+entry.score+' pts';list.appendChild(li)});
+}
+function saveLeaderboard(){
+ let scores=[];try{scores=JSON.parse(localStorage.getItem('fizzlab-leaderboard')||'[]')}catch(e){}
+ const name=(localStorage.getItem('fizzlab-player-name')||'Player').slice(0,14);
+ scores.push({name,score});scores.sort((a,b)=>b.score-a.score);
+ try{localStorage.setItem('fizzlab-leaderboard',JSON.stringify(scores.slice(0,5)))}catch(e){}
+ renderLeaderboard();
+}
+document.querySelectorAll('.skin').forEach(b=>b.addEventListener('click',()=>{
+ const id=b.dataset.skin;
+ if(!owned.includes(id)){
+  const price=skinPrices[id]||0;if(coins<price)return;
+  coins-=price;owned.push(id);
+ }
+ selected=id;saveEconomy();draw();
+}));
+function reset(){score=0;runCoins=0;level=1;lives=3;combo=0;player.x=400;items=[];particles=[];spawn=0;frame=0;order=Math.floor(Math.random()*4);updateUI()}
+function updateUI(){$('score').textContent=String(score).padStart(4,'0');$('level').textContent=String(level).padStart(2,'0');$('order').innerHTML='<span style="color:'+colors[order].hex+'">● '+colors[order].name+'</span>'}
+function rand(a,b){return Math.random()*(b-a)+a}
+function spawnItem(){let dud=Math.random()<.19;items.push({x:rand(35,W-35),y:-25,r:dud?13:rand(12,19),speed:rand(1.7,2.7)+level*.22,type:dud?-1:Math.floor(Math.random()*4),phase:rand(0,6.28),dud})}
+function burst(x,y,color,n=12){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),s=rand(1,4);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(18,34),max:34,color,r:rand(2,4)})}}
+function catchItem(it){if(it.type===order){combo++;runCoins+=2+Math.min(combo,5);score+=10+Math.min(combo,10)*2;burst(it.x,it.y,colors[order].hex,16);if(combo%5===0)level++;order=(order+1+Math.floor(Math.random()*3))%4}else{combo=0;lives--;burst(it.x,it.y,'#ff647c',12)}updateUI();if(score>best){best=score;$('best').textContent=String(best).padStart(4,'0');try{localStorage.setItem('fizzlab-best',best)}catch(e){}}if(lives<=0){
+ coins+=runCoins;saveEconomy();saveLeaderboard();
+ showMenu('Out of fizz!','Final score: '+score+'. You earned '+runCoins+' coins and reached level '+level+'. Spend your coins on a new cup!',true)
+}}
+function drawBackground(){ctx.fillStyle='#111a22';ctx.fillRect(0,0,W,H);ctx.strokeStyle='#1d2a34';ctx.lineWidth=1;for(let x=0;x<=W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<=H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}for(let i=0;i<22;i++){let x=(i*97+frame*.18)%W,y=(i*61)%H;ctx.fillStyle='#d8f2ff22';ctx.beginPath();ctx.arc(x,y,1.5,0,7);ctx.fill()}}
+function drawCup(){let s=skins[selected],x=player.x,y=H-58;ctx.save();ctx.translate(x,y);
+if(s.shape==='can'){ctx.fillStyle=s.body;ctx.beginPath();ctx.roundRect(-23,-29,46,59,7);ctx.fill();ctx.fillStyle=s.rim;ctx.fillRect(-22,-29,44,5);ctx.fillStyle=s.detail;ctx.fillRect(-18,-8,36,5);ctx.fillRect(-18,1,36,3);ctx.strokeStyle=s.rim;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(0,-29,22,4,0,0,7);ctx.stroke()}
+else if(s.shape==='glass'){ctx.fillStyle=s.body;ctx.beginPath();ctx.moveTo(-27,-27);ctx.lineTo(27,-27);ctx.lineTo(19,25);ctx.quadraticCurveTo(0,31,-19,25);ctx.closePath();ctx.fill();ctx.strokeStyle=s.rim;ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle=s.detail;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(9,-28);ctx.lineTo(17,-49);ctx.stroke()}
+else{ctx.fillStyle=s.body;ctx.beginPath();ctx.moveTo(-31,-26);ctx.lineTo(31,-26);ctx.lineTo(23,25);ctx.quadraticCurveTo(0,33,-23,25);ctx.closePath();ctx.fill();ctx.strokeStyle=s.rim;ctx.lineWidth=3;ctx.stroke();ctx.fillStyle=s.detail;ctx.globalAlpha=.75;ctx.beginPath();ctx.ellipse(-12,-5,4,10,-.3,0,7);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=s.rim;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(8,-27);ctx.lineTo(17,-48);ctx.stroke()}
+ctx.fillStyle=colors[order].hex;ctx.globalAlpha=.9;ctx.beginPath();ctx.ellipse(0,-19,24,5,0,0,7);ctx.fill();
+ctx.globalAlpha=1;ctx.textAlign='center';ctx.font='bold 10px system-ui';ctx.fillStyle=s.detail;
+const marks={classic:'FIZZ',neon:'NΞON',glass:'✦',retro:'POP',gold:'★',galaxy:'✧',toxic:'⚡',ruby:'◆'};
+ctx.fillText(marks[selected]||'FIZZ',0,9);
+if(selected==='galaxy'||selected==='gold'||selected==='ruby'){ctx.strokeStyle=s.detail;ctx.globalAlpha=.55;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,29,-2.7,-.4);ctx.stroke()}
+ctx.restore()}
+function drawItem(it){ctx.save();ctx.translate(it.x,it.y);if(it.dud){ctx.strokeStyle='#71808a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,it.r,0,7);ctx.stroke();ctx.strokeStyle='#ff7886';ctx.beginPath();ctx.moveTo(-6,-6);ctx.lineTo(6,6);ctx.moveTo(6,-6);ctx.lineTo(-6,6);ctx.stroke()}else{let c=colors[it.type].hex;ctx.shadowColor=c;ctx.shadowBlur=13;ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,0,it.r,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#ffffffaa';ctx.beginPath();ctx.arc(-it.r*.3,-it.r*.35,it.r*.22,0,7);ctx.fill();ctx.strokeStyle='#ffffff66';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,it.r-3,.4,2.3);ctx.stroke()}ctx.restore()}
+function drawHUD(){for(let i=0;i<3;i++){ctx.fillStyle=i<lives?'#ff7ca8':'#34434e';ctx.beginPath();ctx.arc(28+i*22,28,7,0,7);ctx.fill()}ctx.fillStyle='#91a0ad';ctx.font='12px system-ui';ctx.fillText('LIVES',18,53);if(combo>1){ctx.fillStyle='#c8f36a';ctx.font='bold 16px system-ui';ctx.textAlign='right';ctx.fillText('COMBO ×'+combo,W-22,30);ctx.textAlign='left'}}
+function draw(){drawBackground();items.forEach(drawItem);drawCup();particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();ctx.globalAlpha=1});drawHUD();if(paused){ctx.fillStyle='#071018aa';ctx.fillRect(0,0,W,H);ctx.fillStyle='white';ctx.textAlign='center';ctx.font='bold 34px system-ui';ctx.fillText('PAUSED',W/2,H/2);ctx.textAlign='left'}}
+const keys={};
+function update(){if(!running||paused)return;frame++;if(keys.ArrowLeft||keys.a||keys.A)player.x-=6;if(keys.ArrowRight||keys.d||keys.D)player.x+=6;player.x=Math.max(34,Math.min(W-34,player.x));spawn++;if(spawn>Math.max(23,57-level*4)){spawn=0;spawnItem()}for(let i=items.length-1;i>=0;i--){let it=items[i];it.y+=it.speed;it.x+=Math.sin(frame*.035+it.phase)*.45;if(it.y>H-92&&it.y<H-35&&Math.abs(it.x-player.x)<it.r+27){catchItem(it);items.splice(i,1);continue}if(it.y>H+30)items.splice(i,1)}for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.life--;if(p.life<=0)particles.splice(i,1)}}
+function loop(){update();draw();requestAnimationFrame(loop)}
+$('start').addEventListener('click',()=>{
+ if(!localStorage.getItem('fizzlab-player-name')){
+  const name=prompt('Choose a leaderboard name (max 14 characters):','Player');
+  if(name&&name.trim())try{localStorage.setItem('fizzlab-player-name',name.trim().slice(0,14))}catch(e){}
+ }
+ reset();running=true;paused=false;$('overlay').classList.add('hidden');$('pause').textContent='Pause'});
+$('menuBtn').addEventListener('click',()=>showMenu());
+$('pause').addEventListener('click',()=>{if(!running)return;paused=!paused;$('pause').textContent=paused?'Resume':'Pause'});
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key==='Escape'&&running){paused=!paused;$('pause').textContent=paused?'Resume':'Pause'}});
+window.addEventListener('keyup',e=>keys[e.key]=false);let pointer=false;
+canvas.addEventListener('pointerdown',e=>{pointer=true;movePointer(e)});canvas.addEventListener('pointermove',e=>{if(pointer)movePointer(e)});window.addEventListener('pointerup',()=>pointer=false);
+function movePointer(e){let r=canvas.getBoundingClientRect();player.x=(e.clientX-r.left)/r.width*W}
+updateSkinButtons();draw();loop();showMenu();
+})();
+</script></body></html>
