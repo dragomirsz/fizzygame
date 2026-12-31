@@ -17,6 +17,16 @@
 @media(max-width:540px){.shell{width:calc(100% - 18px);padding-top:12px}.header{margin-bottom:12px}.wordmark{font-size:20px}.wordmark small{display:none}.header-right{gap:5px}.quiet{padding:7px 9px;font-size:11px}.hero{min-height:267px;border-radius:17px}.hero-copy{padding:17px 0 10px 16px}.hero h1{font-size:clamp(41px,11vw,57px);margin:10px 0}.hero-copy p{font-size:11px}.hero-footer{padding:0 7px 17px 16px}.hero-footer strong{font-size:20px}.hero-footer p{font-size:10px}.hero-drawing{max-height:270px}.config{padding:14px;border-radius:17px;gap:17px}.mode-card{padding:10px;min-height:88px}.mode-card .mode-top{font-size:12px;gap:5px}.mode-card p{font-size:10px}.mode-symbol{width:23px;height:23px;font-size:13px}.skin-card{min-height:88px}.skin-card canvas{width:73px;height:58px}.skin-card strong{font-size:9px}.skin-grid{gap:5px}.play-note{font-size:10px}.game-panel{border-radius:17px}.hud{padding:11px;gap:12px}.hud-left{gap:15px}.hud-right{gap:10px}.metric small{font-size:8px}.metric strong{font-size:20px}.metric .mode-name{font-size:13px}.order-chip{min-width:90px;font-size:12px}.order-icon{width:25px;height:25px;font-size:15px}.game-status{inset:7px 7px auto}.pill{font-size:9px;padding:4px 6px}.life-dots{font-size:12px}.timer{font-size:15px}.game-message{font-size:14px}.under-game{padding:9px 11px;font-size:10px}.game-canvas{aspect-ratio:560/670;height:auto}.footer{font-size:10px}.footer button{font-size:10px}.play-note .keyboard-hint{display:none}}
 @media(pointer:coarse){.touch-controls{display:flex}.under-game .keyboard-hint{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+#profilebar{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#balance,.price{color:#ffda82;font-weight:800}#balance{margin-left:auto}
+.price{font-size:10px;margin-top:4px}
+dialog{background:#192c2f;color:var(--ink);border:1px solid #47625b;border-radius:20px;width:min(440px,94vw);padding:24px;box-shadow:var(--shadow)}
+dialog::backdrop{background:#061216dd}dialog h2{margin-bottom:10px;font-size:26px}dialog p{color:#bdd0cb;margin-bottom:14px}
+dialog input{width:100%;padding:12px;background:#102124;color:white;border:1px solid #809c92;border-radius:8px;font:inherit}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}#tabs [aria-pressed=true]{color:var(--lime);border-color:var(--lime)}
+.rank{display:flex;gap:15px;padding:9px 0;border-bottom:1px solid #354949}.rank b{margin-left:auto;color:var(--lime)}
+#rows{margin:14px 0;max-height:40vh;overflow:auto}#warn{color:#ffbe75}
 </style>
 </head>
 <body>
@@ -26,15 +36,15 @@
 <div class="header-right"><button class="quiet" id="sound-toggle" aria-pressed="true"><span class="sound-dot"></span><span id="sound-label">Sound on</span></button><button class="quiet" id="help">How to play</button></div>
 </header>
 <section class="screen menu" id="menu">
-<article class="hero">
+<div id="profilebar"><button class="quiet" id="player"></button><button class="quiet" id="board">Leaderboards</button><span id="balance"></span></div><article class="hero">
 <div class="hero-copy"><p class="small-label">The soda arcade</p><h1>Bubble<br><span>Rush.</span></h1><p>Catch the right fizz, build a streak and keep your soda stand bubbling.</p></div>
 <canvas id="hero-art" class="hero-drawing" width="680" height="430" aria-label="Preview of your selected cup surrounded by soda bubbles"></canvas>
 <div class="hero-footer"><div><span class="small-label">High score · <span id="best-mode">Classic</span></span><strong id="menu-best">0</strong><p>Beat your personal record.</p></div><div class="hero-preview-tag"><span class="small-label"><span class="dot"></span>Equipped</span><strong class="skin-current" id="current-skin">Classic</strong></div></div>
 </article>
 <article class="config">
 <section><div class="section-head"><h2>Game mode</h2><span id="mode-record">Best: 0</span></div><div class="mode-grid" id="mode-grid"></div></section>
-<section><div class="section-head"><h2>Cup collection</h2><span>8 free skins · all available</span></div><div class="skin-grid" id="skin-grid"></div></section>
-<div class="play-area"><button class="primary start-btn" id="start"><span id="start-text">Play Classic</span><span aria-hidden="true">→</span></button><div class="play-note"><span>All cups are cosmetic.</span><span class="keyboard-hint"><kbd class="key">←</kbd> <kbd class="key">→</kbd> or <kbd class="key">A</kbd> <kbd class="key">D</kbd> to move</span></div></div>
+<section><div class="section-head"><h2>Cup collection</h2><span>Spend earned coins</span></div><div class="skin-grid" id="skin-grid"></div></section>
+<div class="play-area"><button class="primary start-btn" id="start"><span id="start-text">Play Classic</span><span aria-hidden="true">→</span></button><div class="play-note"><span>1 coin per 10 points at finish.</span><span class="keyboard-hint"><kbd class="key">←</kbd> <kbd class="key">→</kbd> or <kbd class="key">A</kbd> <kbd class="key">D</kbd> to move</span></div></div>
 </article>
 </section>
 <section class="screen" id="game" hidden>
@@ -49,12 +59,12 @@
 <div class="touch-controls"><button id="left-touch" aria-label="Move left">←</button><button id="right-touch" aria-label="Move right">→</button></div>
 </div>
 </section>
-<footer class="footer"><span>FIZZ LAB · BUBBLE RUSH DELUXE</span><span>Scores &amp; selection saved on this browser.</span></footer>
+<footer class="footer"><span>FIZZ LAB · BUBBLE RUSH DELUXE</span><span><span id="warn">Local scores · This browser only</span></span></footer>
 </main>
 <div class="modal-back" id="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="dialog-title">
 <div class="modal"><div class="small-label" id="dialog-label">Fizz Lab</div><h2 id="dialog-title">Paused</h2><p id="dialog-text"></p><div id="dialog-extra"></div><div class="modal-actions" id="dialog-actions"></div><div class="hotkey" id="dialog-hint"></div></div>
 </div><div class="toast" id="toast" role="status"></div>
-<script>
+<dialog id="panel"></dialog><script>
 'use strict';
 (() => {
 const $=id=>document.getElementById(id), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a), TAU=Math.PI*2;
@@ -85,7 +95,57 @@ try{const stored=JSON.parse(localStorage.getItem('fizz-deluxe-v1')||'null');if(s
 if(!modes.some(m=>m.id===settings.mode))settings.mode='classic';
 if(!cups.some(c=>c.id===settings.skin))settings.skin='classic';
 for(const m of modes)settings.bests[m.id]=Math.max(0,Number(settings.bests[m.id])||0);
-const save=()=>{try{localStorage.setItem('fizz-deluxe-v1',JSON.stringify(settings))}catch{}};
+const panel=$('panel'),prices=[0,15,25,35,80,45,65,55];
+settings.owned ||= ['classic',settings.skin];
+settings.coins ??= 0;
+settings.boards ||= {};
+function profile(){
+$('player').textContent=(settings.nick||'Choose name')+'  ✎';
+$('balance').textContent='🪙 '+settings.coins+' coins';
+skinGrid.children && Array.from(skinGrid.children).forEach((b,i)=>{
+let owned=settings.owned.includes(cups[i].id),label=owned?(settings.skin===cups[i].id?'Equipped':'Owned'):'🪙 '+prices[i];
+b.children[2].textContent=label;b.setAttribute('aria-label',cups[i].name+' '+label)
+})
+}
+function namePrompt(){
+panel.innerHTML='<div><h2>Player name</h2><p>Use a nickname, 1–16 characters. Changing it updates your past scores too.</p><input aria-label="Nickname" required maxlength="16" autocomplete="off" autofocus><div class="modal-actions"><button type="button" id="saveNick" class="primary">Save name</button></div></div>';
+let input=panel.querySelector('input');input.value=settings.nick||'';
+if(settings.nick){let cancel=document.createElement('button');cancel.className='quiet';cancel.textContent='Cancel';cancel.onclick=()=>panel.close();panel.append(cancel)}
+function commitName(){
+const nick=input.value.trim();
+if(!nick){input.value='';input.reportValidity();return}
+settings.nick=nick;
+panel.close();
+save();
+profile();
+}
+$('saveNick').onclick=commitName;
+input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();commitName()}};
+panel.showModal();input.select()
+}
+panel.oncancel=e=>{if(!settings.nick)e.preventDefault()};
+$('player').onclick=namePrompt;
+function shop(c){
+let price=prices[cups.indexOf(c)];
+if(settings.owned.includes(c.id)){settings.skin=c.id;save();updateMenu();sfx('click');return}
+let enough=settings.coins>=price;
+panel.innerHTML='<h2>'+c.name+'</h2><p>🪙 '+price+' coins · Balance '+settings.coins+'</p><p>'+(enough?'You’ll have '+(settings.coins-price)+' coins left.':'Earn '+(price-settings.coins)+' more coins. Each 10 points earns one coin when your run ends.')+'</p><div class="modal-actions"><button class="primary" id="buy">Buy and equip</button><button class="quiet" id="back">Back</button></div>';
+$('buy').disabled=!enough;$('buy').onclick=()=>{if(settings.coins<price||settings.owned.includes(c.id))return;settings.coins-=price;settings.owned.push(c.id);panel.close();shop(c)};$('back').onclick=()=>panel.close();panel.showModal()
+}
+function board(id){
+panel.innerHTML='<h2>Leaderboards</h2><p>Top 10 runs per mode on this browser</p><div id="tabs"></div><div id="rows"></div><button class="quiet" id="closeboard">Close</button>';
+for(let m of modes){let b=document.createElement('button');b.className='quiet';b.textContent=m.name;b.setAttribute('aria-pressed',String(m.id===id));b.onclick=()=>board(m.id);$('tabs').append(b)}
+let entries=settings.boards[id]||[];
+if(!entries.length)$('rows').textContent='Finish a run to post your first score.';
+entries.forEach((score,i)=>{let row=document.createElement('div');row.className='rank';row.textContent=(i+1)+'.  '+settings.nick;let points=document.createElement('b');points.textContent=score.toLocaleString();row.append(points);$('rows').append(row)});
+$('closeboard').onclick=()=>panel.close();if(!panel.open)panel.showModal()
+}
+$('board').onclick=()=>board(settings.mode);
+function settle(r){
+let earned=Math.floor(r.score/10);settings.coins+=earned;
+let list=settings.boards[r.mode.id] ||= [];list.push(r.score);list.sort((a,b)=>b-a);list.splice(10);save();return earned
+}
+const save=()=>{try{localStorage.setItem('fizz-deluxe-v1',JSON.stringify(settings))}catch{$('warn').textContent='Storage unavailable · Session only'}};
 const selectedMode=()=>modes.find(m=>m.id===settings.mode);
 const selectedCup=()=>cups.find(c=>c.id===settings.skin);
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -173,8 +233,8 @@ drawCup(hg,selectedCup(),340,236+wobble,3.55,flavors[0],-.14,t);
 hg.restore()}
 const modeGrid=$('mode-grid'),skinGrid=$('skin-grid');
 modes.forEach(m=>{let b=document.createElement('button');b.type='button';b.className='mode-card';b.dataset.mode=m.id;b.innerHTML='<div class="mode-top"><span class="mode-symbol" aria-hidden="true">'+m.icon+'</span>'+m.name+'</div><span class="mode-check">✓</span><p>'+m.desc+'</p>';b.addEventListener('click',()=>{settings.mode=m.id;save();updateMenu();sfx('click')});modeGrid.appendChild(b)});
-cups.forEach(c=>{let b=document.createElement('button');b.type='button';b.className='skin-card';b.dataset.skin=c.id;b.setAttribute('aria-label',c.name+' cup, free');let p=document.createElement('canvas');p.width=172;p.height=152;p.setAttribute('aria-hidden','true');let label=document.createElement('strong');label.textContent=c.name;b.append(p,label);drawCup(p.getContext('2d'),c,86,86,1.19,flavors[0],-.08);b.addEventListener('click',()=>{settings.skin=c.id;save();updateMenu();sfx('click')});skinGrid.appendChild(b)});
-function updateMenu(){let mode=selectedMode(),cup=selectedCup();document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===settings.mode)));document.querySelectorAll('[data-skin]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===settings.skin)));$('best-mode').textContent=mode.name;$('menu-best').textContent=settings.bests[mode.id].toLocaleString();$('mode-record').textContent='Best: '+settings.bests[mode.id].toLocaleString();$('current-skin').textContent=cup.name;$('start-text').textContent='Play '+mode.name;drawHero()}
+cups.forEach(c=>{let b=document.createElement('button');b.type='button';b.className='skin-card';b.dataset.skin=c.id;b.setAttribute('aria-label',c.name+' cup, free');let p=document.createElement('canvas');p.width=172;p.height=152;p.setAttribute('aria-hidden','true');let label=document.createElement('strong');label.textContent=c.name;let price=document.createElement('span');price.className='price';b.append(p,label,price);drawCup(p.getContext('2d'),c,86,86,1.19,flavors[0],-.08);b.addEventListener('click',()=>shop(c));skinGrid.appendChild(b)});
+function updateMenu(){profile();let mode=selectedMode(),cup=selectedCup();document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===settings.mode)));document.querySelectorAll('[data-skin]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skin===settings.skin)));$('best-mode').textContent=mode.name;$('menu-best').textContent=settings.bests[mode.id].toLocaleString();$('mode-record').textContent='Best: '+settings.bests[mode.id].toLocaleString();$('current-skin').textContent=cup.name;$('start-text').textContent='Play '+mode.name;drawHero()}
 function updateSound(){$('sound-toggle').setAttribute('aria-pressed',String(settings.sound));$('sound-label').textContent=settings.sound?'Sound on':'Sound off'}
 $('sound-toggle').onclick=()=>{settings.sound=!settings.sound;save();updateSound();sfx('click')};
 const field=$('field'),g=field.getContext('2d');
@@ -182,7 +242,7 @@ let W=960,H=530,scene='menu',run=null,last=performance.now(),time=0,keys=new Set
 function resizeField(){let mobile=matchMedia('(max-width: 540px)').matches,nextH=mobile?670:530,nextW=mobile?560:960;if(nextH!==H||nextW!==W){if(run){for(const b of [...run.items,...run.particles,...run.labels]){b.y=b.y/H*nextH;b.x=b.x/W*nextW}run.x=clamp(run.x/W*nextW,42,nextW-42);run.targetX=null}H=nextH;W=nextW;field.width=W;field.height=H}}
 window.addEventListener('resize',resizeField);resizeField();
 function createRun(){let m=selectedMode();return{mode:m,cup:selectedCup(),score:0,record:settings.bests[m.id],level:1,lives:m.lives,streak:0,bestStreak:0,caught:0,order:Math.floor(Math.random()*4),orderCount:0,items:[],particles:[],labels:[],x:W/2,targetX:null,velocity:0,timer:60,elapsed:0,spawnIn:.45,msgUntil:0,finished:false}}
-function start(){hideDialog();run=createRun();scene='playing';$('menu').hidden=true;$('game').hidden=false;keys.clear();touching.left=touching.right=false;pointer=false;last=performance.now();updateHUD();showMessage('Catch '+flavors[run.order].name+'!',2.2);sfx('click');window.scrollTo({top:0,behavior:'auto'})}
+function start(){if(!settings.nick){namePrompt();return}hideDialog();run=createRun();scene='playing';$('menu').hidden=true;$('game').hidden=false;keys.clear();touching.left=touching.right=false;pointer=false;last=performance.now();updateHUD();showMessage('Catch '+flavors[run.order].name+'!',2.2);sfx('click');window.scrollTo({top:0,behavior:'auto'})}
 function showMenu(){hideDialog();scene='menu';run=null;keys.clear();touching.left=touching.right=false;pointer=false;$('game').hidden=true;$('menu').hidden=false;updateMenu();save()}
 function updateHUD(){if(!run)return;const r=run,f=flavors[r.order];$('score').textContent=r.score.toLocaleString();$('best').textContent=settings.bests[r.mode.id].toLocaleString();$('level').textContent=r.level;$('active-mode').textContent=r.mode.name;$('order-icon').textContent=f.symbol;$('order-icon').style.background=f.color;$('order-name').innerHTML=f.name+'<span class="order-detail" id="order-progress">'+r.orderCount+' / '+r.mode.targets+' matched</span>';$('combo').textContent='STREAK ×'+r.streak;
 const status=$('mode-status');if(r.mode.id==='time'){status.innerHTML='<span class="timer'+(r.timer<11?' danger':'')+'">'+Math.max(0,Math.ceil(r.timer))+'s</span>'}
@@ -210,23 +270,23 @@ function background(){g.fillStyle=gradient(g,0,0,0,H,[[0,'#182e30'],[.65,'#15282
 function drawField(){if(!run)return;let r=run;background();let f=flavors[r.order];let shadow=g.createRadialGradient(r.x,H-33,1,r.x,H-33,75);shadow.addColorStop(0,f.color+'28');shadow.addColorStop(1,f.color+'00');g.fillStyle=shadow;g.fillRect(r.x-80,H-112,160,112);r.items.forEach(b=>drawBubble(g,b,true));for(let p of r.particles){g.globalAlpha=clamp(p.life/p.max,0,1);ellipse(g,p.x,p.y,p.r,p.r,p.color);g.globalAlpha=1}
 drawCup(g,r.cup,r.x,H-66,1.0,f,reduceMotion?0:r.velocity/430*.10,r.elapsed);for(let p of r.labels){g.globalAlpha=clamp(p.life*2,0,1);g.fillStyle=p.color;g.font='900 19px system-ui';g.textAlign='center';g.fillText(p.text,p.x,p.y);g.globalAlpha=1}g.textAlign='left';
 }
-function end(title){if(!run||run.finished)return;run.finished=true;scene='ended';keys.clear();touching.left=touching.right=false;pointer=false;save();$('game-message').classList.remove('visible');const r=run;const record=r.score>r.record;openDialog('results',title,record?'New personal best in '+r.mode.name+'!':'Nice run! Try another cup or mode.',[
+function end(title){if(!run||run.finished)return;run.finished=true;const earned=settle(run);scene='ended';keys.clear();touching.left=touching.right=false;pointer=false;save();$('game-message').classList.remove('visible');const r=run;const record=r.score>r.record;openDialog('results',title,record?'New personal best in '+r.mode.name+'!':'Nice run! Try another cup or mode.',[
 {label:'Play again',primary:true,click:start},{label:'Main menu',click:showMenu}
-],'<div class="results-grid"><div><small>Score</small><strong>'+r.score.toLocaleString()+'</strong></div><div><small>Best streak</small><strong>'+r.bestStreak+'</strong></div><div><small>Level</small><strong>'+r.level+'</strong></div></div>',record?'PERSONAL BEST':'RUN COMPLETE')}
+],'<p>🪙 +'+earned+' coins · Balance '+settings.coins+'</p><div class="results-grid"><div><small>Score</small><strong>'+r.score.toLocaleString()+'</strong></div><div><small>Best streak</small><strong>'+r.bestStreak+'</strong></div><div><small>Level</small><strong>'+r.level+'</strong></div></div>',record?'PERSONAL BEST':'RUN COMPLETE')}
 function pause(){if(scene!=='playing')return;scene='paused';keys.clear();touching.left=touching.right=false;pointer=false;openDialog('pause','Paused','Your run is waiting for you.',[{label:'Resume',primary:true,click:resume},{label:'Finish run',click:()=>end('Run complete!')},{label:'Main menu',click:showMenu}],'','','Press Esc to resume')}
 function resume(){hideDialog();scene='playing';last=performance.now();keys.clear();touching.left=touching.right=false}
-function help(){if(scene==='playing')pause();dialogReturn=scene;openDialog('help','How to play','Choose any cup and a game mode. All eight cups are unlocked.',[{label:'Got it',primary:true,click:()=>{if(dialogReturn==='paused'){scene='playing';pause()}else if(dialogReturn==='ended'&&run){run.finished=false;end('Run complete!')}else hideDialog()}}],'<div class="help-text"><p><b>Move.</b> Use ← / →, A / D, or drag your cup. Tap the on-screen arrows on touch devices.</p><p><b>Match.</b> Catch bubbles with the same color and symbol as your current order. Let the others fall past you. Complete the order to get a new flavor.</p><p><b>Build a streak.</b> Correct catches increase your score and level. Wrong catches cost lives or time, except in Zen Fizz.</p><p><b>Pause.</b> Press Escape or use the Pause button. Finish a run whenever you want.</p></div>','QUICK GUIDE')}
+function help(){if(scene==='playing')pause();dialogReturn=scene;openDialog('help','How to play','Choose any cup and a game mode. Finish a run to earn one coin per 10 points. Tap a cup to see its price.',[{label:'Got it',primary:true,click:()=>{if(dialogReturn==='paused'){scene='playing';pause()}else if(dialogReturn==='ended'&&run){run.finished=false;end('Run complete!')}else hideDialog()}}],'<div class="help-text"><p><b>Move.</b> Use ← / →, A / D, or drag your cup. Tap the on-screen arrows on touch devices.</p><p><b>Match.</b> Catch bubbles with the same color and symbol as your current order. Let the others fall past you. Complete the order to get a new flavor.</p><p><b>Build a streak.</b> Correct catches increase your score and level. Wrong catches cost lives or time, except in Zen Fizz.</p><p><b>Pause.</b> Press Escape or use the Pause button. Finish a run whenever you want.</p></div>','QUICK GUIDE')}
 function openDialog(type,title,desc,actions,extra='',label='',hint=''){if($('dialog').hidden)lastFocus=document.activeElement;dialogType=type;$('dialog-label').textContent=label||'FIZZ LAB';$('dialog-title').textContent=title;$('dialog-text').textContent=desc;$('dialog-extra').innerHTML=extra;$('dialog-hint').textContent=hint;let a=$('dialog-actions');a.replaceChildren();actions.forEach(o=>{let b=document.createElement('button');b.className=o.primary?'primary':'quiet';b.textContent=o.label;b.onclick=o.click;a.appendChild(b)});$('dialog').hidden=false;requestAnimationFrame(()=>{if(!$('dialog').hidden)a.querySelector('button')?.focus()})}
 function hideDialog(){let wasOpen=!$('dialog').hidden;$('dialog').hidden=true;dialogType=null;if(wasOpen&&lastFocus?.isConnected&&!lastFocus.closest('[hidden]'))lastFocus.focus({preventScroll:true});lastFocus=null}
 function backHome(){if(scene==='menu')return;if(scene==='playing')pause();else if(scene==='paused')showMenu();else showMenu()}
 $('start').onclick=start;$('pause').onclick=pause;$('finish').onclick=()=>{if(scene==='playing')end('Run complete!')};$('home').onclick=backHome;$('help').onclick=help;
-window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(k==='tab'&&!$('dialog').hidden){let buttons=[...$('dialog').querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();buttons.at(-1)?.focus()}else if(!e.shiftKey&&i===buttons.length-1){e.preventDefault();buttons[0]?.focus()}return}if(k==='escape'&&!e.repeat){e.preventDefault();if(dialogType==='help'){if(dialogReturn==='paused'){scene='playing';pause()}else hideDialog()}else if(scene==='playing')pause();else if(scene==='paused')resume();else if(scene==='ended')showMenu();return}if(scene==='playing'&&['arrowleft','arrowright','a','d'].includes(k)){e.preventDefault();keys.add(k)}});
+window.addEventListener('keydown',e=>{if(panel.open)return;let k=e.key.toLowerCase();if(k==='tab'&&!$('dialog').hidden){let buttons=[...$('dialog').querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();buttons.at(-1)?.focus()}else if(!e.shiftKey&&i===buttons.length-1){e.preventDefault();buttons[0]?.focus()}return}if(k==='escape'&&!e.repeat){e.preventDefault();if(dialogType==='help'){if(dialogReturn==='paused'){scene='playing';pause()}else hideDialog()}else if(scene==='playing')pause();else if(scene==='paused')resume();else if(scene==='ended')showMenu();return}if(scene==='playing'&&['arrowleft','arrowright','a','d'].includes(k)){e.preventDefault();keys.add(k)}});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>{keys.clear();touching.left=touching.right=false;if(scene==='playing')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&scene==='playing')pause()});
 function pointed(e){if(scene!=='playing')return;let rect=field.getBoundingClientRect();run.targetX=clamp((e.clientX-rect.left)/rect.width*W,42,W-42)}
 field.addEventListener('pointerdown',e=>{if(scene!=='playing')return;pointer=true;field.setPointerCapture?.(e.pointerId);pointed(e)});field.addEventListener('pointermove',e=>{if(pointer||e.pointerType==='mouse')pointed(e)});field.addEventListener('pointerup',()=>pointer=false);field.addEventListener('pointercancel',()=>pointer=false);
 for(const [id,side] of [['left-touch','left'],['right-touch','right']]){let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();if(scene==='playing'){touching[side]=true;b.setPointerCapture?.(e.pointerId)}});for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,()=>touching[side]=false)}
 function frame(now){let dt=Math.min(.5,Math.max(0,(now-last)/1000));last=now;time+=dt;if(scene==='menu'){drawHero(time)}else if(scene==='playing'){let remaining=dt;while(remaining>0&&scene==='playing'){let step=Math.min(remaining,1/60);tick(step);remaining-=step}drawField()}else if(run){drawField()}requestAnimationFrame(frame)}
-updateMenu();updateSound();requestAnimationFrame(frame);
+updateMenu();updateSound();save();if(!settings.nick)namePrompt();requestAnimationFrame(frame);
 })();
 </script></body></html>
